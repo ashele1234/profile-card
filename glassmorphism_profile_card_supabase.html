@@ -1,0 +1,666 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body, .root {
+    font-family: 'DM Sans', sans-serif;
+    background: transparent;
+  }
+
+  .scene {
+    min-height: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .orb-1 { width: 280px; height: 280px; background: rgba(120, 80, 255, 0.35); top: -60px; left: -60px; }
+  .orb-2 { width: 200px; height: 200px; background: rgba(0, 200, 255, 0.25); bottom: 40px; right: -40px; }
+  .orb-3 { width: 160px; height: 160px; background: rgba(255, 100, 150, 0.2); bottom: 120px; left: 20px; }
+
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 28px 24px 24px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .avatar-ring {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    padding: 2px;
+    background: linear-gradient(135deg, #a855f7, #06b6d4);
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+    background: linear-gradient(135deg, #2d1b69, #1e3a5f);
+    position: relative;
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+  .header-info h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .header-info .role {
+    font-size: 13px;
+    color: rgba(180, 180, 220, 0.85);
+    font-weight: 300;
+    letter-spacing: 0.4px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #22d3ee;
+    margin-right: 5px;
+    box-shadow: 0 0 6px #22d3ee;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 0 0 18px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-box .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    display: block;
+    line-height: 1;
+  }
+  .stat-box .lbl {
+    font-size: 11px;
+    color: rgba(180,180,220,0.7);
+    margin-top: 3px;
+    display: block;
+    letter-spacing: 0.3px;
+  }
+
+  .bio-text {
+    font-size: 13px;
+    color: rgba(200, 200, 230, 0.8);
+    line-height: 1.6;
+    margin-bottom: 18px;
+    font-weight: 300;
+  }
+
+  .tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 18px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    color: #d8b4fe;
+    letter-spacing: 0.3px;
+  }
+  .tag.cyan { background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.35); color: #67e8f9; }
+  .tag.pink { background: rgba(244, 114, 182, 0.15); border-color: rgba(244, 114, 182, 0.35); color: #f9a8d4; }
+
+  .action-row {
+    display: flex; gap: 8px;
+  }
+  .btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #a855f7, #6366f1);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(168,85,247,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(168,85,247,0.45); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.07);
+    color: rgba(220,220,255,0.9);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+  .panel {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    padding: 20px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .panel h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #c4b5fd;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 11px;
+  }
+
+  .form-row { margin-bottom: 10px; }
+  .form-row label {
+    display: block;
+    font-size: 11px;
+    color: rgba(180,180,220,0.7);
+    margin-bottom: 4px;
+    letter-spacing: 0.4px;
+  }
+  .form-row input, .form-row textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-row input::placeholder, .form-row textarea::placeholder { color: rgba(180,180,220,0.4); }
+  .form-row input:focus, .form-row textarea:focus { border-color: rgba(168,85,247,0.6); background: rgba(255,255,255,0.1); }
+  .form-row textarea { resize: vertical; min-height: 64px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .toast {
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #86efac;
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+    transition: opacity 0.5s;
+  }
+  .toast.error { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+  .toast.hidden { opacity: 0; pointer-events: none; }
+
+  .sb-config {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 18px 20px;
+    margin-top: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .sb-config summary {
+    font-size: 12px;
+    color: rgba(180,180,220,0.7);
+    cursor: pointer;
+    letter-spacing: 0.4px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+  .sb-config summary::before {
+    content: '⚙';
+    font-size: 13px;
+    opacity: 0.6;
+  }
+  .sb-config[open] summary { color: #c4b5fd; margin-bottom: 14px; }
+  .conn-badge {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #f87171;
+    margin-right: 4px;
+  }
+  .conn-badge.ok { background: #22d3ee; box-shadow: 0 0 5px #22d3ee; }
+
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    margin-bottom: 6px;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 13px;
+    color: rgba(220,220,255,0.85);
+  }
+  .list-item:hover { background: rgba(168,85,247,0.15); border-color: rgba(168,85,247,0.3); }
+  .list-item.active { background: rgba(168,85,247,0.2); border-color: rgba(168,85,247,0.45); }
+  .list-item .del-btn {
+    font-size: 11px;
+    color: #f87171;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 6px;
+    padding: 2px 7px;
+    cursor: pointer;
+  }
+  .empty-state {
+    font-size: 12px;
+    color: rgba(180,180,220,0.4);
+    text-align: center;
+    padding: 14px 0;
+    font-style: italic;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    flex: 1;
+    padding: 7px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: rgba(180,180,220,0.7);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .tab.active {
+    background: rgba(168,85,247,0.25);
+    border-color: rgba(168,85,247,0.5);
+    color: #d8b4fe;
+  }
+</style>
+
+<div class="scene" id="scene">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="toast hidden" id="toast"></div>
+
+  <div class="card" id="profile-card">
+    <div class="card-header">
+      <div class="avatar-ring">
+        <div class="avatar" id="avatar-display">AJ</div>
+      </div>
+      <div class="header-info">
+        <h2 id="display-name">Amara Johnson</h2>
+        <div class="role"><span class="status-dot"></span><span id="display-role">Product Designer</span></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="stat-row">
+      <div class="stat-box"><span class="val" id="display-followers">2.4k</span><span class="lbl">Followers</span></div>
+      <div class="stat-box"><span class="val" id="display-projects">38</span><span class="lbl">Projects</span></div>
+      <div class="stat-box"><span class="val" id="display-stars">914</span><span class="lbl">Stars</span></div>
+    </div>
+    <p class="bio-text" id="display-bio">Crafting delightful digital experiences at the intersection of design and engineering. Lagos-based, globally connected.</p>
+    <div class="tags" id="display-tags">
+      <span class="tag">Figma</span>
+      <span class="tag cyan">React</span>
+      <span class="tag pink">UX Research</span>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="openTab('edit')">Edit Profile</button>
+      <button class="btn btn-secondary" onclick="openTab('list')">All Profiles</button>
+    </div>
+  </div>
+
+  <div class="panel" id="main-panel">
+    <div class="tab-bar">
+      <button class="tab active" id="tab-edit" onclick="openTab('edit')">Edit</button>
+      <button class="tab" id="tab-create" onclick="openTab('create')">+ New</button>
+      <button class="tab" id="tab-list" onclick="openTab('list')">Browse</button>
+    </div>
+
+    <div id="pane-edit">
+      <div class="form-grid">
+        <div class="form-row"><label>Name</label><input id="f-name" placeholder="Full name" value="Amara Johnson" /></div>
+        <div class="form-row"><label>Role</label><input id="f-role" placeholder="Job title" value="Product Designer" /></div>
+      </div>
+      <div class="form-row"><label>Bio</label><textarea id="f-bio" placeholder="Short bio...">Crafting delightful digital experiences at the intersection of design and engineering. Lagos-based, globally connected.</textarea></div>
+      <div class="form-grid">
+        <div class="form-row"><label>Followers</label><input id="f-followers" type="number" placeholder="0" value="2400" /></div>
+        <div class="form-row"><label>Projects</label><input id="f-projects" type="number" placeholder="0" value="38" /></div>
+      </div>
+      <div class="form-row"><label>Stars</label><input id="f-stars" type="number" placeholder="0" value="914" /></div>
+      <div class="form-row"><label>Skills (comma-separated)</label><input id="f-skills" placeholder="Figma, React, CSS" value="Figma, React, UX Research" /></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="btn btn-primary" onclick="saveProfile()">Save to Supabase</button>
+        <button class="btn btn-secondary" onclick="previewProfile()">Preview</button>
+      </div>
+    </div>
+
+    <div id="pane-create" style="display:none;">
+      <div class="form-grid">
+        <div class="form-row"><label>Name</label><input id="n-name" placeholder="Full name" /></div>
+        <div class="form-row"><label>Role</label><input id="n-role" placeholder="Job title" /></div>
+      </div>
+      <div class="form-row"><label>Bio</label><textarea id="n-bio" placeholder="Short bio..."></textarea></div>
+      <div class="form-grid">
+        <div class="form-row"><label>Followers</label><input id="n-followers" type="number" placeholder="0" /></div>
+        <div class="form-row"><label>Projects</label><input id="n-projects" type="number" placeholder="0" /></div>
+      </div>
+      <div class="form-row"><label>Stars</label><input id="n-stars" type="number" placeholder="0" /></div>
+      <div class="form-row"><label>Skills (comma-separated)</label><input id="n-skills" placeholder="React, Node.js, Design" /></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="createProfile()">Create Profile</button>
+    </div>
+
+    <div id="pane-list" style="display:none;">
+      <div id="profiles-list"><div class="empty-state">Connect Supabase to load profiles</div></div>
+      <button class="btn btn-secondary" style="width:100%;margin-top:8px;font-size:12px;" onclick="loadProfiles()">Refresh</button>
+    </div>
+  </div>
+
+  <details class="sb-config" id="sb-details">
+    <summary><span class="conn-badge" id="conn-badge"></span>Supabase configuration</summary>
+    <div class="form-row"><label>Project URL</label><input id="sb-url" placeholder="https://xxxx.supabase.co" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:7px 11px;color:#fff;font-size:12px;width:100%;outline:none;font-family:'DM Sans',sans-serif;" /></div>
+    <div class="form-row" style="margin-top:8px;"><label>Anon Key</label><input id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." type="password" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:7px 11px;color:#fff;font-size:12px;width:100%;outline:none;font-family:'DM Sans',sans-serif;" /></div>
+    <div class="form-row" style="margin-top:8px;"><label>Table Name</label><input id="sb-table" placeholder="profiles" value="profiles" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:7px 11px;color:#fff;font-size:12px;width:100%;outline:none;font-family:'DM Sans',sans-serif;" /></div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <button class="btn btn-primary" style="font-size:12px;padding:8px;" onclick="testConnection()">Test Connection</button>
+      <button class="btn btn-secondary" style="font-size:12px;padding:8px;" onclick="showSQL()">Show SQL</button>
+    </div>
+    <div id="sql-hint" style="display:none;margin-top:10px;background:rgba(0,0,0,0.3);border-radius:10px;padding:12px;font-size:11px;color:#a5f3fc;font-family:monospace;line-height:1.6;border:1px solid rgba(6,182,212,0.2);">
+create table profiles (<br>
+&nbsp;&nbsp;id uuid primary key default gen_random_uuid(),<br>
+&nbsp;&nbsp;name text not null,<br>
+&nbsp;&nbsp;role text,<br>
+&nbsp;&nbsp;bio text,<br>
+&nbsp;&nbsp;followers int default 0,<br>
+&nbsp;&nbsp;projects int default 0,<br>
+&nbsp;&nbsp;stars int default 0,<br>
+&nbsp;&nbsp;skills text,<br>
+&nbsp;&nbsp;created_at timestamptz default now()<br>
+);<br><br>
+alter table profiles enable row level security;<br>
+create policy "public read" on profiles for select using (true);<br>
+create policy "public insert" on profiles for insert with check (true);<br>
+create policy "public update" on profiles for update using (true);<br>
+create policy "public delete" on profiles for delete using (true);
+    </div>
+  </details>
+</div>
+
+<script>
+let currentId = null;
+let sbUrl = '', sbKey = '', sbTable = 'profiles';
+let localProfiles = [
+  { id: 'local-1', name: 'Amara Johnson', role: 'Product Designer', bio: 'Crafting delightful digital experiences at the intersection of design and engineering.', followers: 2400, projects: 38, stars: 914, skills: 'Figma, React, UX Research' }
+];
+let activeLocal = localProfiles[0];
+
+function getConfig() {
+  sbUrl = document.getElementById('sb-url').value.trim().replace(/\/$/, '');
+  sbKey = document.getElementById('sb-key').value.trim();
+  sbTable = document.getElementById('sb-table').value.trim() || 'profiles';
+}
+
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isErr ? ' error' : '');
+  setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+function fmt(n) {
+  n = parseInt(n) || 0;
+  return n >= 1000 ? (n/1000).toFixed(1).replace('.0','') + 'k' : String(n);
+}
+
+function initials(name) {
+  return (name || 'XX').split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+
+function renderCard(p) {
+  document.getElementById('display-name').textContent = p.name || 'Unknown';
+  document.getElementById('display-role').textContent = p.role || 'No role';
+  document.getElementById('display-bio').textContent = p.bio || '';
+  document.getElementById('display-followers').textContent = fmt(p.followers || 0);
+  document.getElementById('display-projects').textContent = fmt(p.projects || 0);
+  document.getElementById('display-stars').textContent = fmt(p.stars || 0);
+  document.getElementById('avatar-display').textContent = initials(p.name);
+
+  const colors = ['#a855f7','#06b6d4','#f472b6','#34d399','#fb923c'];
+  const ci = (p.name || '').charCodeAt(0) % colors.length;
+  document.querySelector('.avatar-ring').style.background = `linear-gradient(135deg, ${colors[ci]}, ${colors[(ci+2)%colors.length]})`;
+
+  const tagsEl = document.getElementById('display-tags');
+  const tagColors = ['', ' cyan', ' pink', '', ' cyan'];
+  const skills = (p.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+  tagsEl.innerHTML = skills.map((s, i) => `<span class="tag${tagColors[i % tagColors.length]}">${s}</span>`).join('');
+}
+
+function fillEditForm(p) {
+  document.getElementById('f-name').value = p.name || '';
+  document.getElementById('f-role').value = p.role || '';
+  document.getElementById('f-bio').value = p.bio || '';
+  document.getElementById('f-followers').value = p.followers || '';
+  document.getElementById('f-projects').value = p.projects || '';
+  document.getElementById('f-stars').value = p.stars || '';
+  document.getElementById('f-skills').value = p.skills || '';
+  currentId = p.id || null;
+}
+
+function openTab(name) {
+  ['edit','create','list'].forEach(t => {
+    document.getElementById('pane-'+t).style.display = t === name ? 'block' : 'none';
+    document.getElementById('tab-'+t).className = 'tab' + (t === name ? ' active' : '');
+  });
+  if (name === 'list') loadProfiles();
+}
+
+function previewProfile() {
+  const p = {
+    name: document.getElementById('f-name').value,
+    role: document.getElementById('f-role').value,
+    bio: document.getElementById('f-bio').value,
+    followers: document.getElementById('f-followers').value,
+    projects: document.getElementById('f-projects').value,
+    stars: document.getElementById('f-stars').value,
+    skills: document.getElementById('f-skills').value,
+  };
+  renderCard(p);
+  showToast('Preview updated!');
+}
+
+async function sbFetch(path, opts = {}) {
+  getConfig();
+  if (!sbUrl || !sbKey) throw new Error('No Supabase credentials');
+  const url = `${sbUrl}/rest/v1/${path}`;
+  const headers = { 'apikey': sbKey, 'Authorization': `Bearer ${sbKey}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...opts.headers };
+  const r = await fetch(url, { ...opts, headers });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.message || r.statusText); }
+  return r.status === 204 ? null : r.json();
+}
+
+async function testConnection() {
+  getConfig();
+  if (!sbUrl || !sbKey) { showToast('Enter URL and key first', true); return; }
+  try {
+    await sbFetch(`${sbTable}?limit=1`, { headers: { 'Range': '0-0' } });
+    document.getElementById('conn-badge').className = 'conn-badge ok';
+    showToast('Connected to Supabase!');
+    loadProfiles();
+  } catch (e) {
+    document.getElementById('conn-badge').className = 'conn-badge';
+    showToast('Error: ' + e.message, true);
+  }
+}
+
+async function saveProfile() {
+  const p = { name: document.getElementById('f-name').value, role: document.getElementById('f-role').value, bio: document.getElementById('f-bio').value, followers: parseInt(document.getElementById('f-followers').value)||0, projects: parseInt(document.getElementById('f-projects').value)||0, stars: parseInt(document.getElementById('f-stars').value)||0, skills: document.getElementById('f-skills').value };
+  renderCard(p);
+  getConfig();
+  if (!sbUrl || !sbKey) {
+    activeLocal = { ...activeLocal, ...p };
+    showToast('Saved locally (no Supabase)');
+    return;
+  }
+  try {
+    if (currentId && !currentId.startsWith('local')) {
+      await sbFetch(`${sbTable}?id=eq.${currentId}`, { method: 'PATCH', body: JSON.stringify(p) });
+    } else {
+      const res = await sbFetch(sbTable, { method: 'POST', body: JSON.stringify(p) });
+      if (res && res[0]) currentId = res[0].id;
+    }
+    showToast('Saved to Supabase!');
+  } catch(e) { showToast('Save failed: ' + e.message, true); }
+}
+
+async function createProfile() {
+  const p = { name: document.getElementById('n-name').value, role: document.getElementById('n-role').value, bio: document.getElementById('n-bio').value, followers: parseInt(document.getElementById('n-followers').value)||0, projects: parseInt(document.getElementById('n-projects').value)||0, stars: parseInt(document.getElementById('n-stars').value)||0, skills: document.getElementById('n-skills').value };
+  if (!p.name) { showToast('Name is required', true); return; }
+  getConfig();
+  if (!sbUrl || !sbKey) {
+    const newP = { ...p, id: 'local-' + Date.now() };
+    localProfiles.push(newP);
+    renderCard(newP);
+    fillEditForm(newP);
+    openTab('edit');
+    showToast('Created locally (no Supabase)');
+    return;
+  }
+  try {
+    const res = await sbFetch(sbTable, { method: 'POST', body: JSON.stringify(p) });
+    if (res && res[0]) { currentId = res[0].id; fillEditForm(res[0]); renderCard(res[0]); openTab('edit'); }
+    showToast('Profile created!');
+  } catch(e) { showToast('Create failed: ' + e.message, true); }
+}
+
+async function loadProfiles() {
+  const list = document.getElementById('profiles-list');
+  getConfig();
+  if (!sbUrl || !sbKey) {
+    list.innerHTML = localProfiles.map(p => `
+      <div class="list-item ${p.id === (currentId || 'local-1') ? 'active' : ''}" onclick="selectProfile(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+        <span>${p.name} <span style="font-size:11px;opacity:0.5;">— ${p.role || ''}</span></span>
+        <button class="del-btn" onclick="event.stopPropagation();deleteLocal('${p.id}')">del</button>
+      </div>`).join('') || '<div class="empty-state">No profiles yet</div>';
+    return;
+  }
+  list.innerHTML = '<div class="empty-state" style="opacity:0.5;">Loading...</div>';
+  try {
+    const data = await sbFetch(`${sbTable}?order=created_at.desc&limit=20`);
+    if (!data || !data.length) { list.innerHTML = '<div class="empty-state">No profiles found</div>'; return; }
+    list.innerHTML = data.map(p => `
+      <div class="list-item ${p.id === currentId ? 'active' : ''}" onclick="selectProfile(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+        <span>${p.name} <span style="font-size:11px;opacity:0.5;">— ${p.role || ''}</span></span>
+        <button class="del-btn" onclick="event.stopPropagation();deleteProfile('${p.id}')">del</button>
+      </div>`).join('');
+  } catch(e) { list.innerHTML = `<div class="empty-state" style="color:#fca5a5;">Error: ${e.message}</div>`; }
+}
+
+function selectProfile(p) {
+  renderCard(p);
+  fillEditForm(p);
+  openTab('edit');
+}
+
+async function deleteProfile(id) {
+  getConfig();
+  try {
+    await sbFetch(`${sbTable}?id=eq.${id}`, { method: 'DELETE' });
+    if (currentId === id) currentId = null;
+    showToast('Deleted');
+    loadProfiles();
+  } catch(e) { showToast('Delete failed: ' + e.message, true); }
+}
+
+function deleteLocal(id) {
+  localProfiles = localProfiles.filter(p => p.id !== id);
+  if (localProfiles.length) { renderCard(localProfiles[0]); fillEditForm(localProfiles[0]); }
+  loadProfiles();
+  showToast('Deleted locally');
+}
+
+function showSQL() {
+  const h = document.getElementById('sql-hint');
+  h.style.display = h.style.display === 'none' ? 'block' : 'none';
+}
+
+renderCard(localProfiles[0]);
+fillEditForm(localProfiles[0]);
+</script>
